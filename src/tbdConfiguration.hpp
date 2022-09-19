@@ -6,14 +6,13 @@
 *****************************************************************************************************************/
 using namespace pros;
 
+#define DELETE_LATER 983275
+
 #define WHEEL_CIRCUMFERENCE_CM 31.918
 #define ENCODER_CIRCUMFERENCE_CM 21.944
 
 #define ENCODER_X_FROM_CENTRE 2.5
 #define ENCODER_Y_FROM_CENTRE -4
-// MEASURE WHEN THE ROBOT FACES TO THE Opponent ie. 90 degrees
-// ENSURE THAT Y DIFFERENCE IS THE VERTICAL AND X DIFFERENCE IS THE HORIZONTAL IN THIS ORIENTATION
-// make either negative according to cartesian coordinates
 
 #define DEBUG_DISPLAY_MASSAGE_OFF 0
 #define DEBUG_DISPLAY_MASSAGE_ON 1
