@@ -17,17 +17,6 @@ bool AButtonState = false;
 bool XButtonState = false;
 int intakeState = 0;
 
-// front piston
-bool R1ButtonState = false;
-int frontPistonState = 0;
-
-// back piston
-bool R2ButtonState = false;
-int backPistonState = 0;
-
-// auton sheild
-bool leftButtonState = false; 
-//int autonSheildState = 0;
 
 void drive_control_fn(void* param){
   while (true) {
