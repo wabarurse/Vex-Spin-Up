@@ -6,8 +6,6 @@
 *****************************************************************************************************************/
 using namespace pros;
 
-#define DELETE_LATER 983275
-
 #define WHEEL_CIRCUMFERENCE_CM 31.918
 #define ENCODER_CIRCUMFERENCE_CM 21.944
 
