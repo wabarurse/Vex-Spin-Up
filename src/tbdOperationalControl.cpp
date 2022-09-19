@@ -1,0 +1,161 @@
+#include "../include/main.h"
+#include "tbdConfiguration.hpp"
+using namespace pros;
+
+//          VARIABLES          //
+
+// motor readings //
+float controllerAnalogLeftY;
+float controllerAnalogRightY;
+
+// drivetrain
+bool upButtonState = false;
+int drivetrainState = 0;
+
+// intake
+bool AButtonState = false;
+bool XButtonState = false;
+int intakeState = 0;
+
+// front piston
+bool R1ButtonState = false;
+int frontPistonState = 0;
+
+// back piston
+bool R2ButtonState = false;
+int backPistonState = 0;
+
+// auton sheild
+bool leftButtonState = false; 
+//int autonSheildState = 0;
+
+void drive_control_fn(void* param){
+  while (true) {
+  
+    if(master.get_digital(DIGITAL_UP)){
+      if(upButtonState == false && drivetrainState == 0){
+        upButtonState = true;
+        drivetrainState = 1;
+        left_front_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+        left_back_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+        //left_mid_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+        right_front_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+        right_back_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);
+        //right_mid_motor.set_brake_mode(E_MOTOR_BRAKE_BRAKE);*/
+      }
+      else if(upButtonState == false && drivetrainState == 1){
+        upButtonState = true;
+        drivetrainState = 0;
+        left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+        left_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+        //left_mid_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+        right_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+        right_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+        //right_mid_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);*/
+      }
+    }
+    else{
+      upButtonState = false;
+
+    }
+
+    if (fabs(master.get_analog(ANALOG_LEFT_Y)) > 10 || fabs(master.get_analog(ANALOG_RIGHT_Y)) > 10) {
+      left_front_motor.move(master.get_analog(ANALOG_LEFT_Y));
+      //left_mid_motor.move(master.get_analog(ANALOG_LEFT_Y));
+      left_back_motor.move(master.get_analog(ANALOG_LEFT_Y));
+      right_front_motor.move(master.get_analog(ANALOG_RIGHT_Y));
+      //right_mid_motor.move(master.get_analog(ANALOG_RIGHT_Y));
+      right_back_motor.move(master.get_analog(ANALOG_RIGHT_Y));
+    
+    }
+    else{
+
+      left_front_motor.move(0);
+      //left_mid_motor.move(0);
+      left_back_motor.move(0);
+      right_front_motor.move(0);
+      //right_mid_motor.move(0);
+      right_back_motor.move(0);
+    }
+
+      delay(5);
+    }
+}
+
+void intake_control_fn(void* param) {
+  while (true) {
+    // spin intake forwards //
+    if(master.get_digital(DIGITAL_A)){
+      if((intakeState == 0 || intakeState == 2) && AButtonState == false){
+        AButtonState = true;
+        intakeState = 1;
+        left_intake_motor.move(127);
+        right_intake_motor.move(127);
+      }
+    }
+    if(master.get_digital(DIGITAL_A)){
+      if(intakeState == 1 && AButtonState == false){
+        AButtonState = true;
+        intakeState = 0;
+        left_intake_motor.move(0);
+        right_intake_motor.move(0);      
+        }
+    }
+    // spin intake backwards //
+    if(master.get_digital(DIGITAL_X)){
+      if((intakeState == 0 || intakeState == 1) && XButtonState == false){
+        XButtonState = true;
+        intakeState = 2;
+        left_intake_motor.move(-127);
+        right_intake_motor.move(-127);
+      }
+    }
+    if(master.get_digital(DIGITAL_X)){
+      if(intakeState == 2 && XButtonState == false){
+        XButtonState = true;
+        intakeState = 0;
+        left_intake_motor.move(0);
+        right_intake_motor.move(0);
+      }
+    }
+    if (!master.get_digital(DIGITAL_A) && !master.get_digital(DIGITAL_X)){
+      XButtonState = false;
+      AButtonState = false;
+    }
+    delay(10);
+  }
+}
+
+void flywheel_control_fn(void* param) {
+  while(true){
+    if(master.get_digital(DIGITAL_L1)){
+        front_flywheel_motor.move(127);
+        back_flywheel_motor.move(127);
+      }
+    delay(10);
+  }
+}
+
+
+
+void opcontrol() {
+  left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+  left_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+  right_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+  right_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+
+  Task drive(drive_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "drive control");
+  //Task arm(arm_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "arm control");
+  Task intake(intake_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "intake control");
+  Task flywheel(flywheel_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "flywheel control");
+  //Task front_piston(front_piston_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
+  //Task back_piston(back_piston_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
+  //Task shield_piston(auton_sheild_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "shield piston control");
+
+
+  while(true){
+    //lcd::print(2, "RF:%.1f-RM:%.1f-RB:%.1f", right_front_motor.get_temperature(), right_mid_motor.get_temperature(), right_back_motor.get_temperature());
+    //lcd::print(3, "LF:%.1f-LM:%.1f-LB:%.1f", left_front_motor.get_temperature(), left_mid_motor.get_temperature(), left_back_motor.get_temperature());
+    delay(50);
+  }
+}
