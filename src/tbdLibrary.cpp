@@ -12,7 +12,7 @@ int sys_display_info_terminal = DEBUG_DISPLAY_MASSAGE_OFF;
 // motor definitions //
 pros::Motor left_front_motor(LEFT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
 pros::Motor front_flywheel_motor(FRONT_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor left_back_motor(LEFT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
+pros::Motor left_back_motor(LEFT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
 pros::Motor right_front_motor(RIGHT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
 pros::Motor back_flywheel_motor(BACK_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
 pros::Motor right_back_motor(RIGHT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);

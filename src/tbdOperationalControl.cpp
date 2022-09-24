@@ -117,6 +117,10 @@ void intake_control_fn(void* param) {
 
 void flywheel_control_fn(void* param) {
   while(true){
+    if(master.get_digital(DIGITAL_B)){
+      front_flywheel_motor.move(0);
+      back_flywheel_motor.move(0);
+    }
     if(master.get_digital(DIGITAL_L1)){
         front_flywheel_motor.move(127);
         back_flywheel_motor.move(127);
