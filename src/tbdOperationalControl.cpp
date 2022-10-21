@@ -17,6 +17,10 @@ bool AButtonState = false;
 bool XButtonState = false;
 int intakeState = 0;
 
+// flywheel
+bool L1ButtonState = false;
+bool R1ButtonState = false;
+int flywheelState = 0;
 
 void drive_control_fn(void* param){
   while (true) {
@@ -116,19 +120,48 @@ void intake_control_fn(void* param) {
 }
 
 void flywheel_control_fn(void* param) {
-  while(true){
-    if(master.get_digital(DIGITAL_B)){
-      front_flywheel_motor.move(0);
-      back_flywheel_motor.move(0);
-    }
+while (true) {
+    // spin flywheel at full speed //
     if(master.get_digital(DIGITAL_L1)){
+      if((flywheelState == 0 || flywheelState == 2) && L1ButtonState == false){
+        L1ButtonState = true;
+        flywheelState = 1;
         front_flywheel_motor.move(127);
         back_flywheel_motor.move(127);
       }
+    }
+    if(master.get_digital(DIGITAL_L1)){
+      if(flywheelState == 1 && L1ButtonState == false){
+        L1ButtonState = true;
+        flywheelState = 0;
+        front_flywheel_motor.move(0);
+        back_flywheel_motor.move(0);      
+        }
+    }
+    // spin flywheel slow //
+    if(master.get_digital(DIGITAL_R1)){
+      if((flywheelState == 0 || flywheelState == 1) && R1ButtonState == false){
+        R1ButtonState = true;
+        flywheelState = 2;
+        front_flywheel_motor.move(90);
+        back_flywheel_motor.move(90);
+      }
+    }
+    if(master.get_digital(DIGITAL_R1)){
+      if(flywheelState == 2 && R1ButtonState == false){
+        R1ButtonState = true;
+        flywheelState = 0;
+        front_flywheel_motor.move(0);
+        back_flywheel_motor.move(0);
+      }
+    }
+    if (!master.get_digital(DIGITAL_L1) && !master.get_digital(DIGITAL_R1)){
+      R1ButtonState = false;
+      L1ButtonState = false;
+    }
     delay(10);
   }
 }
-
 
 
 void opcontrol() {
