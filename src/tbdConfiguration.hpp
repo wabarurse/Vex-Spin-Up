@@ -37,8 +37,8 @@ using namespace pros;
 #define LEFT_FRONT_DRIVE_MOTOR_PORT 20
 #define BACK_FLYWHEEL_MOTOR_PORT 7
 #define LEFT_BACK_DRIVE_MOTOR_PORT 19
-#define LEFT_INTAKE_MOTOR_PORT 5
-#define RIGHT_INTAKE_MOTOR_PORT 4
+#define FRONT_INTAKE_MOTOR_PORT 12
+#define BACK_INTAKE_MOTOR_PORT 10
 
 #define INERTIAL_SENSOR_PORT 16
 
@@ -120,8 +120,8 @@ extern pros::Motor front_flywheel_motor;
 extern pros::Motor back_flywheel_motor;
 extern pros::Motor left_back_motor;
 extern pros::Motor right_back_motor;
-extern pros::Motor left_intake_motor;
-extern pros::Motor right_intake_motor;
+extern pros::Motor front_intake_motor;
+extern pros::Motor back_intake_motor;
 extern pros::ADIDigitalOut back_piston;
 extern pros::ADIDigitalOut front_piston;
 extern pros::ADIDigitalOut w_piston;

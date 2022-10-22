@@ -82,16 +82,16 @@ void intake_control_fn(void* param) {
       if((intakeState == 0 || intakeState == 2) && AButtonState == false){
         AButtonState = true;
         intakeState = 1;
-        left_intake_motor.move(127);
-        right_intake_motor.move(127);
+        back_intake_motor.move(127);
+        front_intake_motor.move(127);
       }
     }
     if(master.get_digital(DIGITAL_A)){
       if(intakeState == 1 && AButtonState == false){
         AButtonState = true;
         intakeState = 0;
-        left_intake_motor.move(0);
-        right_intake_motor.move(0);      
+        front_intake_motor.move(0);
+        back_intake_motor.move(0);      
         }
     }
     // spin intake backwards //
@@ -99,16 +99,16 @@ void intake_control_fn(void* param) {
       if((intakeState == 0 || intakeState == 1) && XButtonState == false){
         XButtonState = true;
         intakeState = 2;
-        left_intake_motor.move(-127);
-        right_intake_motor.move(-127);
+        front_intake_motor.move(-127);
+        back_intake_motor.move(-127);
       }
     }
     if(master.get_digital(DIGITAL_X)){
       if(intakeState == 2 && XButtonState == false){
         XButtonState = true;
         intakeState = 0;
-        left_intake_motor.move(0);
-        right_intake_motor.move(0);
+        front_intake_motor.move(0);
+        back_intake_motor.move(0);
       }
     }
     if (!master.get_digital(DIGITAL_A) && !master.get_digital(DIGITAL_X)){
