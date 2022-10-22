@@ -1,10 +1,10 @@
 #include "main.h"
-//#include "tbdMath_lib.hpp"
+#include "tbdMathLib.hpp"
 
 /****************************************************************************************************************
 * 2022 Game field coodinate system setting:
 *****************************************************************************************************************/
-using namespace pros;
+using namespace pros; 
 
 #define WHEEL_CIRCUMFERENCE_CM 31.918
 #define ENCODER_CIRCUMFERENCE_CM 21.944
@@ -109,6 +109,65 @@ struct Hardware
     pros::ADIEncoder Y_encoderLib;
 };
 
+extern double sys_initial_to_auton_drifting;
+extern double sys_initial_robot_heading;
+extern double motion_initial_angle; 
+
+typedef struct
+{
+    bool hold_heading_lib;
+    float holding_angle_lib;
+} HeadingStruct;
+
+//parallel movements structures
+
+typedef struct
+{
+    long startingDelay_ms;
+    bool actionType; // true = activated, false = deactivated
+    int runTimes;
+} HookAction;
+
+typedef struct
+{
+    long startingDelay_ms;
+    bool actionType;
+    int runTimes;
+} ClawAction;
+
+typedef struct
+{
+    int motorPower;
+    long startingDelay_ms;
+    int desiredAbsolute;
+    int runTimes;
+} ArmAction;
+
+typedef struct
+{
+    int motorPower;
+    long startingDelay_ms;
+    long lastingTime_ms;
+    int endPower;
+    int runTimes;
+} IntakeAction;
+
+
+typedef struct {
+  // Object signature
+  int signature;
+  // left boundary coordinate of the object
+  int left_coord;
+  // top boundary coordinate of the object
+  int top_coord;
+  // width of the object
+  int width;
+  // height of the object
+  int height;
+  // coordinates of the middle of the object (computed from the values above)
+  int x_middle_coord;
+  int y_middle_coord;
+} detected_vision_goal_lib;
 
 
 extern int sys_display_info_terminal;
@@ -133,4 +192,112 @@ extern pros::ADIDigitalIn limit_switch;
 extern pros::ADIEncoder Y_encoder;
 
 extern pros::Controller master;
+
+void waitForTouch();
+
+double convert_target_to_relative_angle_lib(double currentRelativeHeading, double targetHeading);
+
+void goStraightCmPID_lib(double cmDistance, double robotHeadingLib, int maxSpeed, int robotDirection, double headingKP, 
+                        double headingKI, double headingKD, double distanceKP, double distanceKI, double distanceKD, 
+                        long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void turnDegreesPID_lib(double targetHeadingLib, double turnType, long maxPower, int turnDirection, double headingKP, double headingKI, double headingKD, long timeoutMili, int exitConditionExpectedPasses, Hardware config);
+
+void twoWheelTurnDegreesPID(double targetHeadingLib, double turnType, double smallerPower, double largerPower, int turnDirection, double headingKP,
+                            double headingKI, double headingKD, long timeoutMili, int exitConditionExpectedPasses, Hardware config);
+
+double get_robot_heading_radians_lib(Hardware robot);
+double get_robot_heading_lib(Hardware robot);
+
+
+void update_coordinate(Point p);
+void update_Coodinate(int updateType, double pos);
+void update_coordinate(int updateType, double xPos, double yPos);
+
+
+
+Point get_coordinate();
+
+void odometry_fn(void *param);
+
+void infoPrint_fn(void *param);
+
+void goStraightCm_Front_Vision(double cmDistance, double robotInertialHeadingLib, int maxSpeed,
+                         int goal_color_signature, Vision vision_sensor,
+                         double headingKP, double headingKI, double headingKD,
+                         double distanceKP, double distanceKI, double distanceKD,
+                         double visionKP, double visionKI, double visionKD,
+                         long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void goStraightCm_Back_Vision(double cmDistance, double robotInertialHeadingLib, int maxSpeed,
+                         int goal_color_signature, Vision vision_sensor,
+                         double headingKP, double headingKI, double headingKD,
+                         double distanceKP, double distanceKI, double distanceKD,
+                         double visionKP, double visionKI, double visionKD,
+                         long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void search_Goal_Back_Vision(int maxSpeed, int searchDirection, double maxSearchintAngle,
+                      double goal_min_width, int goal_color_signature, pros::Vision vision_sensor,
+                      double visionKP, double visionKI, double visionKD,
+                      double inertialKP, double inertialKI, double inertialKD,
+                      long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void display_vision_error(int line, std::string msg);
+
+
+
+void new_goStraightCm_Front_Vision(double cmDistance, double robotInertialHeadingLib, int maxSpeed,
+                                   int goal_color_signature, Vision vision_sensor,
+                                   double headingKP, double headingKI, double headingKD,
+                                   double distanceKP, double distanceKI, double distanceKD,
+                                   double visionKP, double visionKI, double visionKD,
+                                   long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+
+double get_distance_back_vision(Vision vision_sensor, int goal_color_signature,
+	                              long samplingNumber, long sensingTimeInterval_Millis,
+															  int min_width, long timeoutMillis);
+                                
+double get_distance_front_vision(Vision vision_sensor, int goal_color_signature,
+	                              long samplingNumber, long sensingTimeInterval_Millis,
+															  int min_width, long timeoutMillis);
+
+
+void balance_bridge_PID_lib(int maxPower, double target_pitch, double balance_KP, double balance_KI, double balance_KD,
+                            long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void goStraightCmPID_lib_limit_switch(double cmDistance, double robotHeadingLib, int maxPower, int robotDirection, double headingKP,
+                         double headingKI, double headingKD, double distanceKP, double distanceKI, double distanceKD,
+                         long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+void goStraightCm_Front_Vision_limit_switch(double cmDistance, double robotInertialHeadingLib, int maxSpeed,
+                               int goal_color_signature, Vision vision_sensor,
+                               double headingKP, double headingKI, double headingKD,
+                               double distanceKP, double distanceKI, double distanceKD,
+                               double visionKP, double visionKI, double visionKD,
+                               long timeoutMili, int exitConditionExpectedPasses, Hardware robot);
+
+
+detected_vision_goal_lib get_goal_object_front_vision(int goal_color_signature);
+
+bool is_limit_switch_pressed();
+
+typedef struct
+{
+  double targetHeadingLib;
+  double turnType;
+  long maxPower;
+  int turnDirection;
+  double headingKP;
+  double headingKI;
+  double headingKD;
+  long timeoutMili;
+  int exitConditionExpectedPasses;
+} turnDegreesPID_cmd_struct;
+
+extern turnDegreesPID_cmd_struct turnDegreesPID_Parameter;
+
+void background_execution_turnDegreesPID_lib(void* param);
+//bool is_limit_switch_pressed();
+//void get_middle(int i);
 
