@@ -48,12 +48,13 @@ using namespace pros;
 #define Y_ENCODER_TOP_PORT 'E'
 #define Y_ENCODER_BOTTOM_PORT 'F'
 
-#define PNEUMATIC_BACK_PORT 'B'
-#define PNEUMATIC_FRONT_PORT 'A'
+#define INDEXER_PNEUMATIC_PORT 'G'
+#define PNEUMATIC_FRONT_PORT '-'
+#define PNEUMATIC_BACK_PORT '-'
 
-#define PNEUMATIC_W_PORT 'C'
-#define LIMIT_SWITCH_PORT 'G'
-#define TOUCH_SENSOR_PORT 'H'
+#define PNEUMATIC_W_PORT '-'
+#define LIMIT_SWITCH_PORT '-'
+#define TOUCH_SENSOR_PORT '-'
 
 ///////////////////////////////////////////
 #define MOVE_FORWARD 1
@@ -181,6 +182,7 @@ extern pros::Motor left_back_motor;
 extern pros::Motor right_back_motor;
 extern pros::Motor front_intake_motor;
 extern pros::Motor back_intake_motor;
+extern pros::ADIDigitalOut indexer_piston;
 extern pros::ADIDigitalOut back_piston;
 extern pros::ADIDigitalOut front_piston;
 extern pros::ADIDigitalOut w_piston;

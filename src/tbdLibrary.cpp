@@ -10,30 +10,31 @@ int sys_display_info_terminal = DEBUG_DISPLAY_MASSAGE_OFF;
 
 
 // motor definitions //
-pros::Motor left_front_motor(LEFT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor front_flywheel_motor(FRONT_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor left_back_motor(LEFT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor right_front_motor(RIGHT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor back_flywheel_motor(BACK_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor right_back_motor(RIGHT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor front_intake_motor(FRONT_INTAKE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
-pros::Motor back_intake_motor(BACK_INTAKE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
+Motor left_front_motor(LEFT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
+Motor front_flywheel_motor(FRONT_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
+Motor left_back_motor(LEFT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
+Motor right_front_motor(RIGHT_FRONT_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
+Motor back_flywheel_motor(BACK_FLYWHEEL_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
+Motor right_back_motor(RIGHT_BACK_DRIVE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, true, pros::E_MOTOR_ENCODER_DEGREES);
+Motor front_intake_motor(FRONT_INTAKE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
+Motor back_intake_motor(BACK_INTAKE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false, pros::E_MOTOR_ENCODER_DEGREES);
 
-pros::Imu inertial_sensor(INERTIAL_SENSOR_PORT);
-pros::ADIDigitalOut back_piston(PNEUMATIC_BACK_PORT);
+Imu inertial_sensor(INERTIAL_SENSOR_PORT);
 
-pros::ADIDigitalOut front_piston(PNEUMATIC_FRONT_PORT);
-pros::ADIDigitalOut w_piston(PNEUMATIC_W_PORT);
+ADIDigitalOut indexer_piston(INDEXER_PNEUMATIC_PORT);
+ADIDigitalOut front_piston(PNEUMATIC_FRONT_PORT);
+ADIDigitalOut back_piston(PNEUMATIC_BACK_PORT);
+ADIDigitalOut w_piston(PNEUMATIC_W_PORT);
 
-pros::ADIEncoder Y_encoder(Y_ENCODER_TOP_PORT, Y_ENCODER_BOTTOM_PORT, true);
-pros::ADIPort touch_sensor(TOUCH_SENSOR_PORT, E_ADI_ANALOG_IN);
+ADIEncoder Y_encoder(Y_ENCODER_TOP_PORT, Y_ENCODER_BOTTOM_PORT, true);
+ADIPort touch_sensor(TOUCH_SENSOR_PORT, E_ADI_ANALOG_IN);
 ////
 
-pros::ADIDigitalIn limit_switch(LIMIT_SWITCH_PORT);
+ADIDigitalIn limit_switch(LIMIT_SWITCH_PORT);
 
-pros::Controller master(CONTROLLER_MASTER);
-pros::Vision front_vision (FRONT_VISION_PORT);
-pros::Vision back_vision (BACK_VISION_PORT);
+Controller master(CONTROLLER_MASTER);
+Vision front_vision (FRONT_VISION_PORT);
+Vision back_vision (BACK_VISION_PORT);
 
 // This variable defines the drifting angle during the period
 // after Inertial sensor reset in Initialization() and before the starting of auton.
@@ -61,7 +62,7 @@ Hardware hardwareParameter{left_front_motor,
                            back_flywheel_motor,
                            front_intake_motor,
                            back_intake_motor,
-                           front_piston,
+                           indexer_piston,
                            back_piston,
                            inertial_sensor,
                            Y_encoder

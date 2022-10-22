@@ -22,6 +22,10 @@ bool L1ButtonState = false;
 bool R1ButtonState = false;
 int flywheelState = 0;
 
+// indexer piston
+int indexPistonState = 1;
+bool L2ButtonState = false;
+
 void drive_control_fn(void* param){
   while (true) {
   
@@ -120,7 +124,7 @@ void intake_control_fn(void* param) {
 }
 
 void flywheel_control_fn(void* param) {
-while (true) {
+  while (true) {
     // spin flywheel at full speed //
     if(master.get_digital(DIGITAL_L1)){
       if((flywheelState == 0 || flywheelState == 2) && L1ButtonState == false){
@@ -163,6 +167,26 @@ while (true) {
   }
 }
 
+void indexer_piston_control_fn(void* param){
+  while (true){
+    if(master.get_digital(DIGITAL_L2)){
+      if(L2ButtonState == false && indexPistonState == 0){
+        L2ButtonState = true;
+        indexPistonState = 1;
+        indexer_piston.set_value(true);
+      }
+      if(L2ButtonState == false && indexPistonState == 1){
+        L2ButtonState = true;
+        indexPistonState = 0;
+        indexer_piston.set_value(false);
+      }
+    } else {
+      L2ButtonState = false;
+    }
+    delay(10);
+  }
+}
+
 
 void opcontrol() {
   left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
@@ -174,6 +198,8 @@ void opcontrol() {
   //Task arm(arm_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "arm control");
   Task intake(intake_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "intake control");
   Task flywheel(flywheel_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "flywheel control");
+  Task index_piston(indexer_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "indexer piston control");
+
   //Task front_piston(front_piston_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
   //Task back_piston(back_piston_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
   //Task shield_piston(auton_sheild_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "shield piston control");
