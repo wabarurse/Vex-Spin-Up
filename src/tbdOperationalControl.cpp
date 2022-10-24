@@ -26,6 +26,14 @@ int flywheelState = 0;
 int indexPistonState = 1;
 bool L2ButtonState = false;
 
+// angle piston
+int anglePistonState = 1;
+bool R2ButtonState = false;
+
+// endgame piston
+int endgamePistonState = 1;
+bool YButtonState = false;
+
 void drive_control_fn(void* param){
   while (true) {
   
@@ -130,8 +138,8 @@ void flywheel_control_fn(void* param) {
       if((flywheelState == 0 || flywheelState == 2) && L1ButtonState == false){
         L1ButtonState = true;
         flywheelState = 1;
-        front_flywheel_motor.move(127);
-        back_flywheel_motor.move(127);
+        front_flywheel_motor.move(125);
+        back_flywheel_motor.move(125);
       }
     }
     if(master.get_digital(DIGITAL_L1)){
@@ -167,6 +175,7 @@ void flywheel_control_fn(void* param) {
   }
 }
 
+// indexer control
 void indexer_piston_control_fn(void* param){
   while (true){
     if(master.get_digital(DIGITAL_L2)){
@@ -187,6 +196,48 @@ void indexer_piston_control_fn(void* param){
   }
 }
 
+// angle control
+void angle_piston_control_fn(void* param){
+  while (true){
+    if(master.get_digital(DIGITAL_R2)){
+      if(R2ButtonState == false && anglePistonState == 0){
+        R2ButtonState = true;
+        anglePistonState = 1;
+        angle_piston.set_value(true);
+      }
+      if(R2ButtonState == false && anglePistonState == 1){
+        R2ButtonState = true;
+        anglePistonState = 0;
+        angle_piston.set_value(false);
+      }
+    } else {
+      R2ButtonState = false;
+    }
+    delay(10);
+  }
+}
+
+// endgame control
+void endgame_piston_control_fn(void* param){
+  while (true){
+    if(master.get_digital(DIGITAL_Y)){
+      if(YButtonState == false && endgamePistonState == 0){
+        YButtonState = true;
+        endgamePistonState = 1;
+        endgame_piston.set_value(true);
+      }
+      if(YButtonState == false && endgamePistonState == 1){
+        YButtonState = true;
+        endgamePistonState = 0;
+        endgame_piston.set_value(false);
+      }
+    } else {
+      YButtonState = false;
+    }
+    delay(10);
+  }
+}
+
 
 void opcontrol() {
   left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
@@ -199,11 +250,12 @@ void opcontrol() {
   Task intake(intake_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "intake control");
   Task flywheel(flywheel_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "flywheel control");
   Task index_piston(indexer_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "indexer piston control");
+  Task angle_piston(angle_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "angle piston control");
+  Task endgame_piston(endgame_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "endgame piston control");
 
   //Task front_piston(front_piston_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
   //Task back_piston(back_piston_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "front piston control");
   //Task shield_piston(auton_sheild_fn, (void*) "PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "shield piston control");
-
 
   while(true){
     //lcd::print(2, "RF:%.1f-RM:%.1f-RB:%.1f", right_front_motor.get_temperature(), right_mid_motor.get_temperature(), right_back_motor.get_temperature());
