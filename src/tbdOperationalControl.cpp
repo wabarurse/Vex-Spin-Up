@@ -26,8 +26,19 @@ bool R1ButtonState = false;
 int flywheelState = 0;
 
 // indexer piston
-int indexPistonState = 1;
 bool L2ButtonState = false;
+
+// endgame piston
+int endgamePistonState = 0;
+bool YButtonState = false;
+
+// angle piston
+int anglePistonState = 0;
+bool BButtonState = false;
+
+// flywheel speed
+
+//int frontFlywheelSpeed = front_flywheel_motor.move(125);
 
 //          HELPER FUNCTIONS          //
 
@@ -154,6 +165,44 @@ void indexer_piston_control_fn(void* param){
   }
 }
 
+void angle_piston_control_fn(void* param){
+  while (true){
+    if(master.get_digital(DIGITAL_B)){
+      if(BButtonState == false && anglePistonState == 0){
+        BButtonState = true;
+        anglePistonState = 1;
+        angle_piston.set_value(true);
+      } if(BButtonState == false && anglePistonState == 1){
+        BButtonState = true;
+        anglePistonState = 0;
+        angle_piston.set_value(false);
+      }
+    } else {
+      BButtonState = false;
+    }
+    delay(10);
+  }
+}
+
+void endgame_piston_control_fn(void* param){
+  while (true){
+    if(master.get_digital(DIGITAL_Y)){
+      if(YButtonState == false && endgamePistonState == 0){
+        YButtonState = true;
+        endgamePistonState = 1;
+        endgame_piston.set_value(true);
+      } /*if(YButtonState == false && endgamePistonState == 1){
+        YButtonState = true;
+        endgamePistonState = 0;
+        endgame_piston.set_value(false);
+      } */else {
+        YButtonState = false;
+      }
+    }
+    delay(10);
+  }
+}
+
 
 void opcontrol() {
   left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
@@ -165,6 +214,8 @@ void opcontrol() {
   Task intake(intake_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "intake control");
   Task flywheel(flywheel_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "flywheel control");
   Task index_piston(indexer_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "indexer piston control");
+  Task endgame_piston(endgame_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "endgame piston control");
+  Task angle_piston(angle_piston_control_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "angle piston control");
 
   while(true){
     print(2, "RF: %.1f-RB: %.1f", right_front_motor.get_temperature(), right_back_motor.get_temperature());

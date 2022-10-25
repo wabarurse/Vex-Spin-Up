@@ -45,12 +45,12 @@ using namespace pros;
 #define FRONT_VISION_PORT 15
 #define BACK_VISION_PORT 14
 
-#define Y_ENCODER_TOP_PORT 'E'
-#define Y_ENCODER_BOTTOM_PORT 'F'
+#define Y_ENCODER_TOP_PORT 'A'
+#define Y_ENCODER_BOTTOM_PORT 'B'
 
 #define INDEXER_PNEUMATIC_PORT 'G'
 #define ANGLE_PNEUMATIC_PORT 'H'
-#define ENDGAME_PNEUMATIC_PORT 'H'
+#define ENDGAME_PNEUMATIC_PORT 'F'
 
 #define PNEUMATIC_W_PORT '-'
 #define LIMIT_SWITCH_PORT '-'
