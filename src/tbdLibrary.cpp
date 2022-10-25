@@ -1,5 +1,6 @@
 #include "main.h"
 #include "tbdConfiguration.hpp"
+//#include "tbdAutonLib.cpp"
 
 using namespace pros;
 
@@ -53,20 +54,40 @@ bool is_limit_switch_pressed(){
    //return false;
    return limit_switch.get_value();
 }
+/*
+leftFrontMotorLib;
+    pros::Motor leftBackMotorLib;
+    //pros::Motor leftMidMotorLib;
+    pros::Motor rightFrontMotorLib;
+    pros::Motor rightBackMotorLib;
+    //pros::Motor rightMidMotorLib;
+    pros::Motor backintakeMotorLib;
+    pros::Motor frontintakeMotorLib;
+    pros::Motor backflywheelMotorLib,
+    pros::Motor frontflywheelMotorLib;
+    pros::ADIDigitalOut indexerPistonLib;
+    pros::ADIDigitalOut anglePistonLib;
+    pros::ADIDigitalOut endgamePistonLib;
+    pros::Vision frontVisionLib
+    pros::Imu inertialSensorLib;
+    pros::ADIEncoder Y_encoderLib;
+    ;*/
 
-Hardware hardwareParameter{left_front_motor,
-                           left_back_motor,
-                           front_flywheel_motor,
+Hardware hardwareParameter {left_back_motor,
+                           left_front_motor,
                            right_front_motor,
                            right_back_motor,
-                           back_flywheel_motor,
-                           front_intake_motor,
                            back_intake_motor,
+                           front_intake_motor,
+                           back_flywheel_motor,
+                           front_flywheel_motor,                    
                            indexer_piston,
+                           angle_piston,
                            endgame_piston,
+                           front_vision,
                            inertial_sensor,
                            Y_encoder
-                          };
+};
 
 
 void set_drive_motor_speed(DriveSpeedConfig speedCon, Hardware robot)
@@ -489,10 +510,8 @@ void turnDegreesPID_lib(double targetHeadingLib, double turnType, long maxPower,
 
         config.leftFrontMotorLib.move(leftMotorFinalPower);
         config.leftBackMotorLib.move(leftMotorFinalPower);
-        config.leftMidMotorLib.move(leftMotorFinalPower);
         config.rightFrontMotorLib.move(rightMotorFinalPower);
         config.rightBackMotorLib.move(rightMotorFinalPower);
-        config.rightMidMotorLib.move(rightMotorFinalPower);
 
         substitutedTime = pros::millis() - enterTime;
         pros::delay(delayTime - substitutedTime);

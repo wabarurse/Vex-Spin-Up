@@ -1,4 +1,5 @@
 #include "main.h"
+#include "pros/vision.hpp"
 #include "tbdMathLib.hpp"
 
 /****************************************************************************************************************
@@ -42,8 +43,8 @@ using namespace pros;
 
 #define INERTIAL_SENSOR_PORT 16
 
-#define FRONT_VISION_PORT 15
-#define BACK_VISION_PORT 14
+#define FRONT_VISION_PORT 14
+#define BACK_VISION_PORT 15
 
 #define Y_ENCODER_TOP_PORT 'A'
 #define Y_ENCODER_BOTTOM_PORT 'B'
@@ -96,19 +97,23 @@ using namespace pros;
 
 struct Hardware
 {
-    pros::Motor leftFrontMotorLib;
     pros::Motor leftBackMotorLib;
-    pros::Motor leftMidMotorLib;
+    pros::Motor leftFrontMotorLib;
     pros::Motor rightFrontMotorLib;
     pros::Motor rightBackMotorLib;
-    pros::Motor rightMidMotorLib;
-    pros::Motor intakeMotorLib;
-    pros::Motor armMotorLib;
-    pros::ADIDigitalOut frontPistonLib;
-    pros::ADIDigitalOut backPistonLib;
+    pros::Motor backintakeMotorLib;
+    pros::Motor frontintakeMotorLib;
+    pros::Motor backflywheelMotorLib;
+    pros::Motor frontflywheelMotorLib;
+    pros::ADIDigitalOut indexerPistonLib;
+    pros::ADIDigitalOut anglePistonLib;
+    pros::ADIDigitalOut endgamePistonLib;
+    pros::Vision frontVisionLib;
     pros::Imu inertialSensorLib;
     pros::ADIEncoder Y_encoderLib;
 };
+
+extern Hardware hardwareParameter;
 
 extern double sys_initial_to_auton_drifting;
 extern double sys_initial_robot_heading;
@@ -176,18 +181,20 @@ extern int sys_display_info_terminal;
 // motor declarations //
 extern pros::Motor left_front_motor;
 extern pros::Motor right_front_motor;
-extern pros::Motor front_flywheel_motor;
-extern pros::Motor back_flywheel_motor;
 extern pros::Motor left_back_motor;
 extern pros::Motor right_back_motor;
+extern pros::Motor front_flywheel_motor;
+extern pros::Motor back_flywheel_motor;
 extern pros::Motor front_intake_motor;
 extern pros::Motor back_intake_motor;
 extern pros::ADIDigitalOut indexer_piston;
+extern pros::Vision front_vision;
 extern pros::ADIDigitalOut endgame_piston;
 extern pros::ADIDigitalOut angle_piston;
-extern pros::ADIDigitalOut w_piston;
+//extern pros::ADIDigitalOut w_piston;
 
 extern pros::Imu inertial_sensor;
+
 extern pros::ADIPort touch_sensor;
 extern pros::ADIDigitalIn limit_switch;
 
