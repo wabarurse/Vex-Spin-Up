@@ -144,7 +144,7 @@ typedef struct
     int runTimes;
 } ArmAction;
 
-typedef struct
+    typedef struct
 {
     int motorPower;
     long startingDelay_ms;
