@@ -191,11 +191,7 @@ void endgame_piston_control_fn(void* param){
         YButtonState = true;
         endgamePistonState = 1;
         endgame_piston.set_value(true);
-      } /*if(YButtonState == false && endgamePistonState == 1){
-        YButtonState = true;
-        endgamePistonState = 0;
-        endgame_piston.set_value(false);
-      } */else {
+      } else {
         YButtonState = false;
       }
     }
