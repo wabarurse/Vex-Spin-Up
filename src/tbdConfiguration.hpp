@@ -49,8 +49,8 @@ using namespace pros;
 #define Y_ENCODER_BOTTOM_PORT 'F'
 
 #define INDEXER_PNEUMATIC_PORT 'G'
-#define PNEUMATIC_FRONT_PORT '-'
-#define PNEUMATIC_BACK_PORT '-'
+#define ANGLE_PNEUMATIC_PORT 'H'
+#define ENDGAME_PNEUMATIC_PORT 'H'
 
 #define PNEUMATIC_W_PORT '-'
 #define LIMIT_SWITCH_PORT '-'
@@ -183,8 +183,8 @@ extern pros::Motor right_back_motor;
 extern pros::Motor front_intake_motor;
 extern pros::Motor back_intake_motor;
 extern pros::ADIDigitalOut indexer_piston;
-extern pros::ADIDigitalOut back_piston;
-extern pros::ADIDigitalOut front_piston;
+extern pros::ADIDigitalOut endgame_piston;
+extern pros::ADIDigitalOut angle_piston;
 extern pros::ADIDigitalOut w_piston;
 
 extern pros::Imu inertial_sensor;

@@ -22,8 +22,8 @@ Motor back_intake_motor(BACK_INTAKE_MOTOR_PORT, pros::E_MOTOR_GEARSET_06, false,
 Imu inertial_sensor(INERTIAL_SENSOR_PORT);
 
 ADIDigitalOut indexer_piston(INDEXER_PNEUMATIC_PORT);
-ADIDigitalOut front_piston(PNEUMATIC_FRONT_PORT);
-ADIDigitalOut back_piston(PNEUMATIC_BACK_PORT);
+ADIDigitalOut angle_piston(ANGLE_PNEUMATIC_PORT);
+ADIDigitalOut endgame_piston(ENDGAME_PNEUMATIC_PORT);
 ADIDigitalOut w_piston(PNEUMATIC_W_PORT);
 
 ADIEncoder Y_encoder(Y_ENCODER_TOP_PORT, Y_ENCODER_BOTTOM_PORT, true);
@@ -63,7 +63,7 @@ Hardware hardwareParameter{left_front_motor,
                            front_intake_motor,
                            back_intake_motor,
                            indexer_piston,
-                           back_piston,
+                           endgame_piston,
                            inertial_sensor,
                            Y_encoder
                           };
