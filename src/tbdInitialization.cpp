@@ -2,11 +2,18 @@
 #include "tbdConfiguration.hpp"
 
 using namespace pros;
-
+using namespace lcd;
 
 
 void initialize()
 {
+    print(1, "HELLO!");
+
+    left_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+    left_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+    right_front_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+    right_back_motor.set_brake_mode(E_MOTOR_BRAKE_COAST);
+
     left_front_motor.tare_position();
     left_back_motor.tare_position();
     right_front_motor.tare_position();
@@ -18,6 +25,13 @@ void initialize()
     right_back_motor.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
 
     Y_encoder.reset();
+
+    inertial_sensor.reset();
+	pros::lcd::initialize();
+	delay(500);
+	print(0, "         ----16868K----");
+	print(1, "Inertial sensor initializing......");
+	delay(2500);
 }
 
 

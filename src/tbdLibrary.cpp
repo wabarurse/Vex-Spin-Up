@@ -230,148 +230,150 @@ void goStraightCmPID_lib(double cmDistance, double robotHeadingLib, int maxPower
                          long timeoutMili, int exitConditionExpectedPasses, Hardware robot)
 {
 
-    long startingTime = pros::millis();
-    long endTime = startingTime + timeoutMili; // timeout calculation
-    long enterTime;
-    long currentTime;
-    long previousTime = 0;
-    long substitutedTime;
-    long delayTime = 10; // standardize time per cycle of while loop (so that kD is actually rate and not arbitrary)
+  long startingTime = pros::millis();
+  long endTime = startingTime + timeoutMili; // timeout calculation
+  long enterTime;
+  long currentTime;
+  long previousTime = 0;
+  long substitutedTime;
+  long delayTime = 10; // standardize time per cycle of while loop (so that kD is actually rate and not arbitrary)
 
-    int max_speed = maxPower/3;
-    int count = 1;
+  int max_speed = maxPower / 3;
+  int count = 1;
 
-    double startingEncoder = robot.Y_encoderLib.get_value();
-    double currentEncoderError = (cmDistance / (ENCODER_CIRCUMFERENCE_CM) * 360 * robotDirection);
-    double previousEncoderError = currentEncoderError;
-    double targetEncoderDegrees = currentEncoderError + startingEncoder;
-//    std::cout << "target---------" << targetEncoderDegrees << std::endl;
+  double startingEncoder = robot.Y_encoderLib.get_value();
+  double currentEncoderError = (cmDistance / (ENCODER_CIRCUMFERENCE_CM)*360 * robotDirection);
+  double previousEncoderError = currentEncoderError;
+  double targetEncoderDegrees = currentEncoderError + startingEncoder;
+  //    std::cout << "target---------" << targetEncoderDegrees << std::endl;
 
-    double currentEncoder = robot.Y_encoderLib.get_value();
+  double currentEncoder = robot.Y_encoderLib.get_value();
 
-    double currentHeading = get_robot_heading_lib(robot);
-    motion_initial_angle = currentHeading;
-    robotHeadingLib = convert_target_to_relative_angle_lib(currentHeading, robotHeadingLib);
-    double priorHeading = currentHeading;
-    double currentHeadingError = 0;
-    double headingChange = 0;
-    double accumulatedHeadingError = 0;
-    double accumulatedEncoderError = 0;
+  double currentHeading = get_robot_heading_lib(robot);
+  motion_initial_angle = currentHeading;
+  robotHeadingLib = convert_target_to_relative_angle_lib(currentHeading, robotHeadingLib);
+  double priorHeading = currentHeading;
+  double currentHeadingError = 0;
+  double headingChange = 0;
+  double accumulatedHeadingError = 0;
+  double accumulatedEncoderError = 0;
 
-    double distanceProportionalCorrection = 0;
-    double distanceIntegralCorrection = 0;
-    double distanceDerivativeCorrection = 0;
-    double totalDistanceCorrection = 0;
+  double distanceProportionalCorrection = 0;
+  double distanceIntegralCorrection = 0;
+  double distanceDerivativeCorrection = 0;
+  double totalDistanceCorrection = 0;
 
-    double headingProportionalCorrection = 0;
-    double headingIntegralCorrection = 0;
-    double headingDerivativeCorrection = 0;
-    double totalHeadingCorrection = 0;
+  double headingProportionalCorrection = 0;
+  double headingIntegralCorrection = 0;
+  double headingDerivativeCorrection = 0;
+  double totalHeadingCorrection = 0;
 
-    long exitConditionPasses = 0; // number of times the PID caused the robot to go over the target distance
+  long exitConditionPasses = 0; // number of times the PID caused the robot to go over the target distance
 
-    DriveSpeedConfig distanceSpeedConfig;
-    DriveSpeedConfig headingSpeedConfig;
-    DriveSpeedConfig totalSpeedConfig;
+  DriveSpeedConfig distanceSpeedConfig;
+  DriveSpeedConfig headingSpeedConfig;
+  DriveSpeedConfig totalSpeedConfig;
 
+  while (true)
+  {
+    count++;
+    max_speed = maxPower / 3 + maxPower * 2 / 3 * count / 10;
+    max_speed = (int)truncateNumber(max_speed, maxPower);
 
-    while (true)
+    enterTime = pros::millis();
+    currentHeading = get_robot_heading_lib(robot);
+    currentEncoder = robot.Y_encoderLib.get_value();
+    //        std::cout << "encoder=" << currentEncoder << std::endl;
+
+    currentEncoderError = targetEncoderDegrees - currentEncoder;
+    if (currentEncoderError == 0)
     {
-      count++;
-      max_speed = maxPower/3 + maxPower * 2 / 3 * count / 10;
-      max_speed = (int) truncateNumber(max_speed, maxPower);
-
-        enterTime = pros::millis();
-        currentHeading = get_robot_heading_lib(robot);
-        currentEncoder = robot.Y_encoderLib.get_value();
-//        std::cout << "encoder=" << currentEncoder << std::endl;
-
-        currentEncoderError = targetEncoderDegrees - currentEncoder;
-        if (currentEncoderError == 0)
-        {
-            exitConditionPasses++;
-        }
-        else if (previousEncoderError > 0 && currentEncoderError < 0)
-        { // uses error to tell how close the robot is to the target
-            exitConditionPasses++;
-        }
-        else if (currentEncoderError > 0 && previousEncoderError < 0)
-        {
-            exitConditionPasses++;
-        }
-
-        if (exitConditionPasses >= exitConditionExpectedPasses)
-        { // this will determine the number of times you want the bot to cross the target line
-          //        pros::lcd::print(3, "exit by pass number"); // distance reached multiple times
-            set_drive_motor_speed_zero(robot);
-            if(sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON){
-              std::cout << "STOP by exit condition---";
-            }
-            pros::lcd::print(5, "STOP by exit condition");
-            break;
-        }
-        else if (pros::millis() >= endTime)
-        {
-            //        pros::lcd::print(3, "exit by timeout"); // timer up
-            set_drive_motor_speed_zero(robot);
-            if(sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON){
-              std::cout << "STOP by timeout";
-            }
-            pros::lcd::print(5, "STOP by timer");
-            break;
-        } 
-        //HEADING CORRECTION//
-        currentHeadingError = robotHeadingLib - currentHeading; //finds the diff between current and target heading
-        headingProportionalCorrection = currentHeadingError * headingKP;
-
-        accumulatedHeadingError = currentHeadingError + accumulatedHeadingError;
-        headingIntegralCorrection = accumulatedHeadingError * headingKI;
-        //Derivative
-        headingChange = currentHeading - priorHeading;
-        headingDerivativeCorrection = headingChange * headingKD;
-        //all
-        totalHeadingCorrection = headingProportionalCorrection + headingIntegralCorrection + headingDerivativeCorrection;
-        totalHeadingCorrection = truncateNumber(totalHeadingCorrection, max_speed);
-        priorHeading = currentHeading; //resets the heading for next loop
-
-        //DISTANCE CORRECTION//
-        //kP//
-        distanceProportionalCorrection = currentEncoderError * distanceKP; // simple proportional calculation
-        //kI//
-        accumulatedEncoderError = accumulatedEncoderError + currentEncoderError;
-        distanceIntegralCorrection = accumulatedEncoderError * distanceKI;
-        //kD//
-        distanceDerivativeCorrection = (currentEncoderError - previousEncoderError) * distanceKD;                 // error difference in 2 measurements * the kD.
-        totalDistanceCorrection = distanceProportionalCorrection + distanceIntegralCorrection + distanceDerivativeCorrection; // sum of the 2 corrections
-        totalDistanceCorrection = truncateNumber(totalDistanceCorrection, max_speed);
-//        pros::lcd::print(2, "s=%.2f, c=%.2f, tar=%.2f", totalDistanceCorrection, currentEncoder, targetEncoderDegrees);
-
-//lcd::print(1, "target: %f", totalDistanceCorrection);
-
-        distanceSpeedConfig = assignDriveSpeed(totalDistanceCorrection, totalDistanceCorrection,
-                                               totalDistanceCorrection, totalDistanceCorrection);
-
-        headingSpeedConfig = assignDriveSpeed(0 - totalHeadingCorrection, totalHeadingCorrection,
-                                              0 - totalHeadingCorrection, totalHeadingCorrection);
-
-        totalSpeedConfig = proportional_projection_two_speed_config(distanceSpeedConfig,
-                           headingSpeedConfig, max_speed);
-        set_drive_motor_speed(totalSpeedConfig, robot);
-
-//        pros::lcd::print(7, "torque: %f", (left_mid_motor.get_torque() + right_mid_motor.get_torque())/2);
-
-        previousEncoderError = currentEncoderError;
-        previousTime = currentTime;
-
-        substitutedTime = pros::millis() - enterTime;
-        pros::delay(delayTime - substitutedTime); // the targeted delay time needs to be consistent every loop by finding how long the execution within the loop took and then subtracting that from the preferred delay time
+      exitConditionPasses++;
+    }
+    else if (previousEncoderError > 0 && currentEncoderError < 0)
+    { // uses error to tell how close the robot is to the target
+      exitConditionPasses++;
+    }
+    else if (currentEncoderError > 0 && previousEncoderError < 0)
+    {
+      exitConditionPasses++;
     }
 
-    motion_initial_angle = get_robot_heading_lib(robot);
-    if(sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON){
-      std::cout << "Time: " << pros::millis() - startingTime << std::endl;
-      sys_display_info_terminal = DEBUG_DISPLAY_MASSAGE_OFF;
+    if (exitConditionPasses >= exitConditionExpectedPasses)
+    { // this will determine the number of times you want the bot to cross the target line
+      //        pros::lcd::print(3, "exit by pass number"); // distance reached multiple times
+      set_drive_motor_speed_zero(robot);
+      if (sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON)
+      {
+        std::cout << "STOP by exit condition---";
+      }
+      pros::lcd::print(5, "STOP by exit condition");
+      break;
     }
+    else if (pros::millis() >= endTime)
+    {
+      //        pros::lcd::print(3, "exit by timeout"); // timer up
+      set_drive_motor_speed_zero(robot);
+      if (sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON)
+      {
+        std::cout << "STOP by timeout";
+      }
+      pros::lcd::print(5, "STOP by timer");
+      break;
+    }
+    // HEADING CORRECTION//
+    currentHeadingError = robotHeadingLib - currentHeading; // finds the diff between current and target heading
+    headingProportionalCorrection = currentHeadingError * headingKP;
+
+    accumulatedHeadingError = currentHeadingError + accumulatedHeadingError;
+    headingIntegralCorrection = accumulatedHeadingError * headingKI;
+    // Derivative
+    headingChange = currentHeading - priorHeading;
+    headingDerivativeCorrection = headingChange * headingKD;
+    // all
+    totalHeadingCorrection = headingProportionalCorrection + headingIntegralCorrection + headingDerivativeCorrection;
+    totalHeadingCorrection = truncateNumber(totalHeadingCorrection, max_speed);
+    priorHeading = currentHeading; // resets the heading for next loop
+
+    // DISTANCE CORRECTION//
+    // kP//
+    distanceProportionalCorrection = currentEncoderError * distanceKP; // simple proportional calculation
+    // kI//
+    accumulatedEncoderError = accumulatedEncoderError + currentEncoderError;
+    distanceIntegralCorrection = accumulatedEncoderError * distanceKI;
+    // kD//
+    distanceDerivativeCorrection = (currentEncoderError - previousEncoderError) * distanceKD;                             // error difference in 2 measurements * the kD.
+    totalDistanceCorrection = distanceProportionalCorrection + distanceIntegralCorrection + distanceDerivativeCorrection; // sum of the 2 corrections
+    totalDistanceCorrection = truncateNumber(totalDistanceCorrection, max_speed);
+    //        pros::lcd::print(2, "s=%.2f, c=%.2f, tar=%.2f", totalDistanceCorrection, currentEncoder, targetEncoderDegrees);
+
+    // lcd::print(1, "target: %f", totalDistanceCorrection);
+
+    distanceSpeedConfig = assignDriveSpeed(totalDistanceCorrection, totalDistanceCorrection,
+                                           totalDistanceCorrection, totalDistanceCorrection);
+
+    headingSpeedConfig = assignDriveSpeed(0 - totalHeadingCorrection, totalHeadingCorrection,
+                                          0 - totalHeadingCorrection, totalHeadingCorrection);
+
+    totalSpeedConfig = proportional_projection_two_speed_config(distanceSpeedConfig,
+                                                                headingSpeedConfig, max_speed);
+    set_drive_motor_speed(totalSpeedConfig, robot);
+
+    //        pros::lcd::print(7, "torque: %f", (left_mid_motor.get_torque() + right_mid_motor.get_torque())/2);
+
+    previousEncoderError = currentEncoderError;
+    previousTime = currentTime;
+
+    substitutedTime = pros::millis() - enterTime;
+    pros::delay(delayTime - substitutedTime); // the targeted delay time needs to be consistent every loop by finding how long the execution within the loop took and then subtracting that from the preferred delay time
+  }
+
+  motion_initial_angle = get_robot_heading_lib(robot);
+  if (sys_display_info_terminal == DEBUG_DISPLAY_MASSAGE_ON)
+  {
+    std::cout << "Time: " << pros::millis() - startingTime << std::endl;
+    sys_display_info_terminal = DEBUG_DISPLAY_MASSAGE_OFF;
+  }
 }
 
 
