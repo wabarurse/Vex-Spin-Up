@@ -7,7 +7,17 @@ using namespace pros;
 
 void initialize()
 {
+    left_front_motor.tare_position();
+    left_back_motor.tare_position();
+    right_front_motor.tare_position();
+    right_back_motor.tare_position();
 
+    left_front_motor.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+    left_back_motor.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+    right_front_motor.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+    right_back_motor.set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+
+    Y_encoder.reset();
 }
 
 

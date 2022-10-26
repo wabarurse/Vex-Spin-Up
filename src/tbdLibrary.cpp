@@ -37,6 +37,10 @@ Controller master(CONTROLLER_MASTER);
 Vision front_vision (FRONT_VISION_PORT);
 Vision back_vision (BACK_VISION_PORT);
 
+double sys_initial_to_auton_drifting = 0;
+double sys_initial_robot_heading = 0;
+double motion_initial_angle = ROBOT_INITIAL_HEADING;
+
 // This variable defines the drifting angle during the period
 // after Inertial sensor reset in Initialization() and before the starting of auton.
 
