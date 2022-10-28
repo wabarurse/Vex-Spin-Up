@@ -15,19 +15,14 @@ double angle;
 double currentInertia;
 
 //SENSOR PRINT FUNCTIONS
-void print_encoder()
+/*void print_encoder()
 {
 	double enc = 0;
-	//sys_initial_robot_heading = 90;
-
-	//goStraightCmPID_lib(20, 90, 127, MOVE_FORWARD, 2, 0, 2, 0.3, 0, 5, 1000, 1, hardwareParameter);
-
 
 	while(true)
 	{
 		enc = Y_encoder.get_value();
 		pros::lcd::print(1, "encoder = %.1f", enc);
-		//std::cout << "encoder: " << enc << std::endl;
 
 		delay(50);
 
@@ -36,21 +31,16 @@ void print_encoder()
 void print_intertia()
 {
 	double intertia = 0;
-	//sys_initial_robot_heading = 90;
-
-	//goStraightCmPID_lib(20, 90, 127, MOVE_FORWARD, 2, 0, 2, 0.3, 0, 5, 1000, 1, hardwareParameter);
-
 
 	while(true)
 	{
 		intertia = inertial_sensor.get_heading();
 		pros::lcd::print(1, "interta = %.1f", intertia);
-		//std::cout << "encoder: " << enc << std::endl;
 
 		delay(50);
 
 	}	
-}
+}*/
 
 //TEMP MECH FUNCTIONS
 void indexer(int runTimes) 
