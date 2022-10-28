@@ -112,8 +112,8 @@ void flywheel_control_fn(void* param) {
       if((flywheelState == 0 || flywheelState == 2) && L1ButtonState == false){
         L1ButtonState = true;
         flywheelState = 1;
-        front_flywheel_motor.move(120);
-        back_flywheel_motor.move(120);
+        front_flywheel_motor.move(127);
+        back_flywheel_motor.move(127);
       }
     }
     if(master.get_digital(DIGITAL_L1)){

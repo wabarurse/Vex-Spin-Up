@@ -14,6 +14,7 @@ double distance;
 double angle;
 double currentInertia;
 
+//PRINT FUNCTIONS
 void print_encoder()
 {
 	double enc = 0;
@@ -32,7 +33,6 @@ void print_encoder()
 
 	}
 }
-
 void print_intertia()
 {
 	double intertia = 0;
@@ -52,11 +52,43 @@ void print_intertia()
 	}	
 }
 
-void red_left_FINALS () {
+//TEMP MECH FUNCTIONS
+void indexer(int runTimes) 
+{
+	for(int i = 0; i < runTimes; i++) {
+		indexer_piston.set_value(true);
+		delay(100);
+		indexer_piston.set_value(false);
+		delay(1250);
+	}
+}
+
+void right_blue()
+{
 	sys_initial_robot_heading = 90;
 	long startingTime = pros::millis();
 
-	goStraightCmPID_lib(50, 90, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 10000, 1, hardwareParameter);
+	flywheelAction_1 = {127, 0, 5000, 0, 1};
+	goStraightCmPID_lib(20, 85, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+	delay(1500);
+	indexer(2);
+	turnDegreesPID_lib(270, ON_SPOT_TURN, 127, COUNTER_CLOCKWISE, 1.6, 0, 5, 1500, 2, hardwareParameter);
+	intakeAction_1 = {127, 0, 5000, 0, 1};
+	goStraightCmPID_lib(20, 270, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+	goStraightCmPID_lib(-20, 270, 127, MOVE_BACKWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+
+}
+
+void test () 
+{
+	sys_initial_robot_heading = 90;
+	long startingTime = pros::millis();
+
+	//goStraightCmPID_lib(50, 90, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 10000, 2, hardwareParameter);
+	//turnDegreesPID_lib(180, ON_SPOT_TURN, 127, COUNTER_CLOCKWISE, 1.6, 0, 5, 10000, 2, hardwareParameter);
+	//intakeAction_1 = {127, 0, 5000, 0, 1};
+	flywheelAction_1 = {127, 0, 5000, 0, 1};
+
 
 }
 
@@ -76,7 +108,8 @@ void autonomous()
 
 	//print_encoder();
 	//print_intertia();
-	red_left_FINALS ();
+	//test();
+	right_blue();
 	
 
 	waitForTouch();
