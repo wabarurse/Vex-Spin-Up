@@ -14,7 +14,7 @@ double distance;
 double angle;
 double currentInertia;
 
-//PRINT FUNCTIONS
+//SENSOR PRINT FUNCTIONS
 void print_encoder()
 {
 	double enc = 0;
