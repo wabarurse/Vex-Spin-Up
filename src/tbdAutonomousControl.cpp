@@ -52,12 +52,12 @@ void print_intertia()
 	}	
 }
 
-void red_left_FINALS () {
+void red_right () {
 	sys_initial_robot_heading = 90;
 	long startingTime = pros::millis();
 
-	goStraightCmPID_lib(50, 90, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 10000, 1, hardwareParameter);
-
+	//goStraightCmPID_lib(50, 90, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 10000, 1, hardwareParameter);
+	turnDegreesPID_lib(90, ON_SPOT_TURN, 127, COUNTER_CLOCKWISE, 1.6, 0, -1, 5000, 3, hardwareParameter);
 }
 
 void autonomous()
@@ -76,7 +76,7 @@ void autonomous()
 
 	//print_encoder();
 	//print_intertia();
-	red_left_FINALS ();
+	red_right ();
 	
 
 	waitForTouch();
