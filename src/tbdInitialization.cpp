@@ -4,9 +4,6 @@
 using namespace pros;
 using namespace lcd;
 
-Task intake_set(intake_set_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "intake set");
-Task flywheel_set(flywheel_set_fn, (void*)"PROS", TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "flywheel set");
-
 
 void initialize()
 {
