@@ -370,7 +370,6 @@ void odometry_fn(void* param){
 /*      moveDistance_X = degreeToDistanceCM(pre_cur_X_diff, ENCODER_CIRCUMFERENCE_CM);
   		moveDistance_Y = degreeToDistanceCM(pre_cur_Y_diff, ENCODER_CIRCUMFERENCE_CM);
       moveDistance = sqrt(pow(moveDistance_X, 2) + pow(moveDistance_Y, 2));
-
       xx = moveDistance * std::cos(degreesToRadians(angle));
 			yy = moveDistance * std::sin(degreesToRadians(angle));
       update_coordinate(COODINATE_UPDATE_INCREMENT, xx, yy);
