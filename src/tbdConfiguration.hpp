@@ -119,37 +119,8 @@ extern double sys_initial_to_auton_drifting;
 extern double sys_initial_robot_heading;
 extern double motion_initial_angle; 
 
+//Intake Action
 typedef struct
-{
-    bool hold_heading_lib;
-    float holding_angle_lib;
-} HeadingStruct;
-
-//parallel movements structures
-
-typedef struct
-{
-    long startingDelay_ms;
-    bool actionType; // true = activated, false = deactivated
-    int runTimes;
-} HookAction;
-
-typedef struct
-{
-    long startingDelay_ms;
-    bool actionType;
-    int runTimes;
-} ClawAction;
-
-typedef struct
-{
-    int motorPower;
-    long startingDelay_ms;
-    int desiredAbsolute;
-    int runTimes;
-} ArmAction;
-
-    typedef struct
 {
     int motorPower;
     long startingDelay_ms;
@@ -157,6 +128,34 @@ typedef struct
     int endPower;
     int runTimes;
 } IntakeAction;
+
+extern void intake_set_fn(void *param);
+
+extern IntakeAction intakeAction_1;
+extern IntakeAction intakeAction_2;
+extern IntakeAction intakeAction_3;
+extern int cmd_intake_run;
+extern bool intakeBreak;
+
+
+//Flywheel Action
+
+typedef struct
+{
+    int motorPower;
+    long startingDelay_ms;
+    long lastingTime_ms;
+    int endPower;
+    int runTimes;
+} FlywheelAction;
+
+extern void flywheel_set_fn(void *param);
+
+extern FlywheelAction flywheelAction_1;
+extern FlywheelAction flywheelAction_2;
+extern FlywheelAction flywheelAction_3;
+extern int cmd_flywheel_run;
+extern bool flywheelBreak;
 
 
 typedef struct {
@@ -291,6 +290,8 @@ detected_vision_goal_lib get_goal_object_front_vision(int goal_color_signature);
 
 bool is_limit_switch_pressed();
 
+void op_set_drive_motor_speed(float left_speed, float right_speed);
+
 typedef struct
 {
   double targetHeadingLib;
@@ -310,3 +311,4 @@ void background_execution_turnDegreesPID_lib(void* param);
 //bool is_limit_switch_pressed();
 //void get_middle(int i);
 
+    
