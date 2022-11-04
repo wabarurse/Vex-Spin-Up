@@ -49,7 +49,7 @@ void indexer(int runTimes)
 		indexer_piston.set_value(true);
 		delay(100);
 		indexer_piston.set_value(false);
-		delay(2000);
+		delay(1250);
 	}
 }
 
@@ -58,15 +58,14 @@ void right_blue()
 	sys_initial_robot_heading = 90;
 	long startingTime = pros::millis();
 
-	flywheelAction_1 = {125, 0, 5000, 0, 1};
-	goStraightCmPID_lib(20, 84, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+	flywheelAction_1 = {127, 0, 5000, 0, 1};
+	goStraightCmPID_lib(20, 85, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
 	delay(1500);
 	indexer(2);
 	turnDegreesPID_lib(270, ON_SPOT_TURN, 127, COUNTER_CLOCKWISE, 1.6, 0, 5, 1500, 2, hardwareParameter);
 	intakeAction_1 = {127, 0, 5000, 0, 1};
-	goStraightCmPID_lib(15, 270, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
-	delay(500);
-	goStraightCmPID_lib(30, 270, 127, MOVE_BACKWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+	goStraightCmPID_lib(20, 270, 127, MOVE_FORWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
+	goStraightCmPID_lib(-20, 270, 127, MOVE_BACKWARD, 5, 0, 5, 0.35, 0, 4, 1000, 2, hardwareParameter);
 
 }
 
